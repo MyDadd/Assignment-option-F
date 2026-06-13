@@ -1,51 +1,56 @@
 {
-  "system_name": "Voice-Based Virtual Assistant for Multilingual Customer Support",
+  "system_name": "Fraud Detection System for Digital Payments",
+  "option": "G",
   "peas": {
     "performance_measures": [
-      "first_contact_resolution_rate",
-      "language_intent_classification_accuracy",
-      "average_handling_time_and_latency",
-      "customer_satisfaction_score"
+      "fraud_recall: fraction of genuinely fraudulent transactions correctly identified",
+      "false_positive_rate: fraction of legitimate transactions incorrectly declined",
+      "mean_detection_latency_ms: average time from transaction initiation to approve/block decision",
+      "f1_score: harmonic mean of precision and recall weighted by fraud cost asymmetry",
+      "monthly_financial_loss_prevented_usd: total dollar value of fraudulent transactions blocked"
     ],
-    "environment": "Public switched telephone networks, variable acoustic noise levels, and multilingual human callers with diverse dialects.",
+    "environment": "Live digital payment networks spanning card-present, card-not-present, mobile wallet, and wire transfer channels — operating across multiple currencies, time zones, and merchant categories, within an adversarial landscape where fraudsters continuously adapt their attack strategies in response to the detection system",
     "actuators": [
-      "text_to_speech_tts_synthesizer",
-      "crm_database_management_api",
-      "telephony_routing_gateway",
-      "session_state_manager"
+      "transaction_approval_denial_engine",
+      "risk_score_broadcaster_to_downstream_issuers",
+      "fraud_analyst_alert_dispatcher",
+      "account_temporary_freeze_module",
+      "customer_sms_email_notification_system"
     ],
     "sensors": [
-      "audio_stream_ingestion_interface",
-      "automatic_speech_recognition_asr_engine",
-      "crm_data_fetching_webhooks",
-      "dtmf_keypad_decoder"
+      "real_time_transaction_stream: amount, merchant_id, timestamp, currency, payment_channel",
+      "cardholder_behavioral_profile: historical_spend_patterns, typical_merchant_categories, avg_transaction_frequency",
+      "device_fingerprint: device_id, OS_version, app_signature, IP_address, geolocation",
+      "network_metadata: IP_reputation_score, VPN_proxy_detection_flag, time_since_last_login",
+      "velocity_signals: transaction_count_per_1_5_60_minutes_for_card_device_IP",
+      "authentication_signals: OTP_success_failure, biometric_result, 3DS_challenge_response"
     ]
   },
   "environment_classification": {
     "observability": {
       "choice": "Partially Observable",
-      "justification": "The agent cannot directly observe human cognitive intent or true satisfaction, relying only on noisy audio inputs."
+      "justification": "The agent observes only transaction metadata and behavioral signals; the cardholder's true intent, device compromise status, and attacker strategy remain entirely hidden."
     },
     "agents": {
       "choice": "Multi-agent",
-      "justification": "The system co-exists with the customer and background services whose autonomous actions directly impact state transitions."
+      "justification": "Fraudsters act as adversarial agents who actively adapt to evade detection, while card issuers, merchant risk engines, and verification services operate as independent co-agents in the same environment."
     },
     "determinism": {
       "choice": "Stochastic",
-      "justification": "Identical agent statements can lead to highly unpredictable human emotional responses or conversational deviations."
+      "justification": "Identical transaction features can correspond to either a legitimate purchase or stolen card use; observable inputs alone cannot determine the outcome with certainty."
     },
-    "episodic_sequential": {
+    "temporal": {
       "choice": "Sequential",
-      "justification": "Decisions made at the beginning of the call continuously dictate the context and success of later interactions."
+      "justification": "Risk assessment of any transaction depends on the sequence of prior transactions on that account; a $1 probe charge followed by a large purchase is far more suspicious than either event in isolation."
     },
-    "static_dynamic": {
+    "pace": {
       "choice": "Dynamic",
-      "justification": "The user can interrupt or disconnect while the agent is running internal language model calculations."
+      "justification": "Fraud patterns and attack vectors evolve continuously and independently of the agent's decisions, requiring the model to adapt in production rather than remaining static post-deployment."
     },
-    "discrete_continuous": {
+    "state_space": {
       "choice": "Continuous",
-      "justification": "Acoustic speech signals, tone pitch, and processing time durations are completely real-valued, fluid metrics."
+      "justification": "Risk scores, transaction amounts, velocity counts, and behavioral distance metrics are all real-valued quantities with no natural discrete boundaries separating fraud from legitimate activity."
     }
   },
-  "utility_function": "U = 0.65 * Accuracy + 0.35 * (1 - Latency / Max_Allowed_Latency)"
+  "utility_function": "U = 0.5 * FraudPrevented_$ - 0.35 * FalseAlarmCost - 0.15 * DetectionLatency_ms"
 }

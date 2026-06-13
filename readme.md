@@ -1,78 +1,97 @@
 # Assignment 1: AI System Specification
+
 **Course:** Introduction to Artificial Intelligence  
-**Framework:** PEAS Framework and Task Environment Analysis (Russell & Norvig, Chapter 2)  
-**System Selected:** Voice-Based Virtual Assistant for Multilingual Customer Support  
+**Option:** G — Fraud Detection System for Digital Payments and Banking Transactions  
 
 ---
 
 ## Task 1: PEAS Specification
 
-* **Performance Measure:**
-    * **First-Contact Resolution (FCR) Rate:** Percentage of customer issues successfully resolved during the initial call stream without requiring human escalation or a callback.
-    * **Language Intent Classification Accuracy:** Precision and recall in identifying user intent and sentiment across multiple supported languages and dialects.
-    * **Average Handling Time (AHT) & Latency:** The mean time taken to resolve an issue, including system-level text-to-speech (TTS) and large language model (LLM) generation latency (optimized to keep response delay under 1.5 seconds).
-    * **Customer Satisfaction (CSAT) Score:** Post-call automated survey rating reflecting the user's perceived helpfulness, clarity, and naturalness of the interaction.
+### System Overview
 
-* **Environment:**
-    * Public switched telephone networks (PSTN) and Voice over IP (VoIP) digital streaming channels.
-    * Diverse customer demographics with high variance in acoustic environments (background noise, cross-talk, weak cellular signals).
-    * Varying human speech characteristics including accents, colloquialisms, code-switching (mixing languages), and emotional states (frustration, urgency).
-    * Backend corporate infrastructure including Customer Relationship Management (CRM) databases, order fulfillment systems, and strict data-privacy regulations (e.g., GDPR, PCI-DSS).
+The agent is an automated **Fraud Detection System** deployed within a digital payment infrastructure. It operates in real time, evaluating every incoming transaction and deciding whether to approve, flag for review, or block it — all within milliseconds.
 
-* **Actuators:**
-    * **Text-to-Speech (TTS) Synthesizer:** Generates life-like, emotionally appropriate vocal audio streams back to the user's telephone/VoIP channel.
-    * **Database Management API / CRM Connector:** Executes programmatic changes such as modifying customer records, processing order cancellations, issuing refunds, or updating account statuses.
-    * **Routing Gateway / Telephony Switch:** Soft-transfers the call stream seamlessly to a human agent tier when escalation metrics are triggered.
-    * **Session State Manager:** Sends digital telemetry, transcripts, and log payloads to internal analytical dashboards.
+---
 
-* **Sensors:**
-    * **Audio Stream Ingestion Interface:** Captures real-time digital audio signals (PCM/WAV) from the user's microphone over telephony protocols.
-    * **Automatic Speech Recognition (ASR) Engine:** Converts incoming audio signals into structured text tokens for natural language parsing.
-    * **CRM Data Fetching Webhooks:** Retrieves historical customer profile data, transactional records, and interaction logs at call initialization.
-    * **Dual-Tone Multi-Frequency (DTMF) Decoder:** Senses numerical keypad inputs pressed by the user during interactive voice response (IVR) fallback phases.
+### Performance Measures
+
+1. **Fraud Recall (True Positive Rate):** The fraction of genuinely fraudulent transactions that the system successfully identifies. Missing fraud directly translates to financial loss.
+2. **False Positive Rate:** The fraction of legitimate transactions incorrectly declined. High false positives damage customer trust and increase support costs.
+3. **Mean Detection Latency (ms):** The average time between a transaction being initiated and a decision being made. Real-time payment rails impose strict sub-second SLAs.
+4. **F1-Score (Weighted):** The harmonic mean of precision and recall, weighted to reflect the cost asymmetry between missed fraud and false alarms.
+5. **Monthly Financial Loss Prevented (USD):** The total dollar value of fraudulent transactions blocked, used as a business-level performance indicator.
+
+---
+
+### Environment
+
+The agent operates within **live digital payment networks** — covering card-present (POS terminals), card-not-present (e-commerce), mobile wallet transfers, and wire transactions. It spans multiple currencies, time zones, merchant categories, and device types simultaneously. The environment includes millions of transactions per hour arriving as a continuous data stream, and is characterized by an adversarial landscape where fraudsters actively study and probe the detection system to evade it.
+
+---
+
+### Actuators
+
+- **Transaction Approval/Denial Engine:** Issues a real-time pass or block decision to the payment gateway before the transaction settles.
+- **Risk Score Broadcaster:** Sends a numerical risk score to downstream systems such as card issuers and merchant platforms for their own downstream logic.
+- **Fraud Analyst Alert Dispatcher:** Routes high-uncertainty cases to a human review queue rather than making an autonomous block decision.
+- **Account Temporary Freeze Module:** Suspends account access when a pattern strongly suggests account takeover or credential compromise.
+- **Customer Notification System:** Sends real-time SMS or email alerts to the cardholder for flagged transactions, enabling self-verification.
+
+---
+
+### Sensors
+
+- **Real-Time Transaction Stream:** Captures transaction amount, merchant ID, merchant category code, timestamp, currency, and payment channel for every event.
+- **Cardholder Behavioral Profile:** Historical spending patterns, typical merchant categories, average transaction frequency, and known home/office geolocation anchors.
+- **Device Fingerprint Data:** Device ID, operating system version, app or browser signature, IP address, and derived geolocation coordinates.
+- **Network Metadata Signals:** IP reputation scores, VPN and proxy detection flags, and elapsed time since last successful login.
+- **Velocity Signals:** Count of transactions in the last 1, 5, and 60 minutes originating from the same card, device, or IP address.
+- **Authentication Event Signals:** OTP delivery and verification outcomes, biometric check results, and 3D Secure challenge responses.
 
 ---
 
 ## Task 2: Environment Classification
 
-* **Fully Observable vs. Partially Observable**
-    * **Choice:** Partially Observable.
-    * **Justification:** The agent cannot directly observe the internal mental state, true satisfaction, or exact intent of the customer, and must infer them purely through ambiguous, noise-contaminated audio inputs and text tokens.
-* **Single-agent vs. Multi-agent**
-    * **Choice:** Multi-agent.
-    * **Justification:** The system operates in a competitive or cooperative environment alongside the human caller (whose behavioral choices impact the outcome) and potentially concurrent automated backend microservices or secondary live agents.
-* **Deterministic vs. Stochastic**
-    * **Choice:** Stochastic.
-    * **Justification:** The transition to the next environmental state is uncertain, as identical agent utterances can result in completely different customer responses, emotional shifts, or unexpected network connection drops.
-* **Episodic vs. Sequential**
-    * **Choice:** Sequential.
-    * **Justification:** Current conversational responses heavily influence all future states of the interaction, meaning poor handling at the start of a call directly compromises the ultimate resolution and CSAT score.
-* **Static vs. Dynamic**
-    * **Choice:** Dynamic.
-    * **Justification:** The task environment changes continuously while the agent is processing text or executing LLM inference; for instance, the customer may interrupt, hang up, or speak over the agent.
-* **Discrete vs. Continuous**
-    * **Choice:** Continuous.
-    * **Justification:** The underlying acoustic audio stream, voice pitches, timing intervals between speech, and operational latency metrics are real-valued, continuous physical and temporal dimensions.
+| Dimension | Classification | Justification |
+|---|---|---|
+| Observability | **Partially Observable** | The agent observes transaction metadata and behavioral signals, but the cardholder's true intent, device compromise status, and attacker strategy are entirely hidden from it. |
+| Agents | **Multi-agent** | Fraudsters act as adversarial agents who continuously adapt to evade detection, while card issuers, merchant risk engines, and customer verification services all operate as independent agents within the same environment. |
+| Determinism | **Stochastic** | Identical transaction features can belong to either a legitimate purchase or a stolen card being used; observable inputs alone cannot determine the outcome with certainty. |
+| Temporal | **Sequential** | Each transaction must be assessed in the context of prior ones on the same account. A $1 probe charge followed immediately by a $4,000 purchase is far more suspicious than either event in isolation. |
+| Pace | **Dynamic** | Fraud patterns and attack vectors evolve continuously and independently of the agent's decisions. New attack types like synthetic identity fraud or account takeover emerge in production without warning. |
+| State Space | **Continuous** | Risk scores, transaction amounts, velocity counts, and behavioral distance metrics are all real-valued. There are no natural discrete thresholds that cleanly separate fraud from legitimate activity. |
 
 ---
 
 ## Task 3: Critical Analysis
 
-### 1. Greatest Technical Challenge
-The **Stochastic** nature of the environment presents the most formidable technical barrier for an AI engineer building this system. While dynamic or continuous streams can be handled through robust engineering pipelines (like streaming speech frames via WebSockets), predicting and guiding human conversation is fundamentally non-deterministic. A customer might shift topics unexpectedly, use sarcastic remarks that invert sentiment, or exhibit language code-switching within a single sentence. Designing an agent that maintains a coherent conversation state, avoids hallucinated policies, and reliably steers the dialogue toward issue resolution under highly unpredictable human behavior requires sophisticated, deeply aligned guardrails and stateful tracking logic.
+### 3.1 — Greatest Technical Challenge
 
-### 2. Utility Function and Behavioral Trade-off
-To effectively balance conversational speed (low latency to prevent awkward silences) against conversational safety and accuracy (preventing misinformation or inappropriate tone), we implement the following multi-attribute utility function:
+The most punishing dimension for an AI engineer building this system is the **adversarial multi-agent nature** of the environment. Most machine learning deployment problems deal with passive distribution shift — the world changes on its own, and the model needs to keep up. Fraud detection is fundamentally different: the attacker actively studies the detection system and modifies behavior in direct response to it.
 
-$$U = 0.65 \cdot \text{Accuracy} + 0.35 \cdot \left(1 - \frac{\text{Latency}}{\text{Max\_Allowed\_Latency}}\right)$$
+When the model learns to flag transactions above a certain amount from new devices, attackers begin making smaller test charges first. When geographic anomalies are penalized, attackers route transactions through local IP proxies. This creates a feedback loop that no static trained model can fully handle. The technical implication is significant: the system requires continuous retraining pipelines, concept drift detectors, adversarial training strategies, and production monitoring — all of which are considerably harder to build and maintain than a standard supervised classifier. No other dimension in the list forces this level of architectural complexity at inference time.
 
-Where **Accuracy** is the semantic correctness and policy safety score ($[0,1]$), and **Latency** is the round-trip response time in seconds.
+### 3.2 — Utility Function and Trade-off Analysis
 
-**Impact of Doubling the Weight of the Utility Component:**
-If we modify the system to maximize precision at all costs—doubling the weight given to **Accuracy** relative to speed—the agent's operational profile will shift drastically. It will become highly risk-averse. Instead of streaming fast, probabilistic answers, the system will route requests through deeper multi-step validation loops, larger context windows, and secondary moderation layers before speaking. While this completely minimizes compliance risks and mistakes, the conversational cadence will degrade; the assistant will introduce noticeable, unnatural pauses (high latency) before responding, potentially frustrating users who expect instant, human-like verbal feedback.
+The core engineering trade-off in fraud detection is between **security and customer experience**. A system tuned to maximize fraud recall will inevitably block many legitimate transactions, frustrating genuine customers and driving churn. A system tuned for precision lets some fraud through to avoid inconveniencing users.
+
+A principled utility function that captures this trade-off is:
+
+```
+U = α · FraudPrevented($) − β · FalseAlarmCost − γ · DetectionLatency(ms)
+```
+
+With baseline weights: **α = 0.5, β = 0.35, γ = 0.15**
+
+- `FraudPrevented($)` represents the financial value of blocked fraudulent transactions.
+- `FalseAlarmCost` captures the combined cost of declined legitimate transactions — including customer service calls, lost revenue, and churn risk.
+- `DetectionLatency(ms)` penalizes decisions that violate the real-time processing SLA.
+
+**Effect of doubling α to 1.0:**  
+The agent would lower its internal decision threshold significantly, flagging more borderline transactions as fraudulent. Fraud recall would improve, but the false positive rate would rise sharply. In practice, this means more legitimate customers getting blocked at checkout — increasing call center load, damaging customer satisfaction scores, and potentially attracting regulatory scrutiny for disproportionate account restrictions. This mirrors the behavior seen in over-tuned fraud models at financial institutions that prioritize loss prevention over cardholder experience, often to their long-term detriment.
 
 ---
 
 ## Task 4: Structured Representation
 
-Below is the machine-readable JSON representation of the system configuration as required for automated grading systems.
+See [`spec.json`](./spec.json) for the machine-readable PEAS and environment classification output.
