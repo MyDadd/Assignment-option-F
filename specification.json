@@ -1,0 +1,51 @@
+{
+  "system_name": "Voice-Based Virtual Assistant for Multilingual Customer Support",
+  "peas": {
+    "performance_measures": [
+      "first_contact_resolution_rate",
+      "language_intent_classification_accuracy",
+      "average_handling_time_and_latency",
+      "customer_satisfaction_score"
+    ],
+    "environment": "Public switched telephone networks, variable acoustic noise levels, and multilingual human callers with diverse dialects.",
+    "actuators": [
+      "text_to_speech_tts_synthesizer",
+      "crm_database_management_api",
+      "telephony_routing_gateway",
+      "session_state_manager"
+    ],
+    "sensors": [
+      "audio_stream_ingestion_interface",
+      "automatic_speech_recognition_asr_engine",
+      "crm_data_fetching_webhooks",
+      "dtmf_keypad_decoder"
+    ]
+  },
+  "environment_classification": {
+    "observability": {
+      "choice": "Partially Observable",
+      "justification": "The agent cannot directly observe human cognitive intent or true satisfaction, relying only on noisy audio inputs."
+    },
+    "agents": {
+      "choice": "Multi-agent",
+      "justification": "The system co-exists with the customer and background services whose autonomous actions directly impact state transitions."
+    },
+    "determinism": {
+      "choice": "Stochastic",
+      "justification": "Identical agent statements can lead to highly unpredictable human emotional responses or conversational deviations."
+    },
+    "episodic_sequential": {
+      "choice": "Sequential",
+      "justification": "Decisions made at the beginning of the call continuously dictate the context and success of later interactions."
+    },
+    "static_dynamic": {
+      "choice": "Dynamic",
+      "justification": "The user can interrupt or disconnect while the agent is running internal language model calculations."
+    },
+    "discrete_continuous": {
+      "choice": "Continuous",
+      "justification": "Acoustic speech signals, tone pitch, and processing time durations are completely real-valued, fluid metrics."
+    }
+  },
+  "utility_function": "U = 0.65 * Accuracy + 0.35 * (1 - Latency / Max_Allowed_Latency)"
+}
