@@ -54,12 +54,12 @@ The agent operates within **live digital payment networks** — covering card-pr
 
 | Dimension | Classification | Justification |
 |---|---|---|
-| Observability | **Partially Observable** | The agent observes transaction metadata and behavioral signals, but the cardholder's true intent, device compromise status, and attacker strategy are entirely hidden from it. |
-| Agents | **Multi-agent** | Fraudsters act as adversarial agents who continuously adapt to evade detection, while card issuers, merchant risk engines, and customer verification services all operate as independent agents within the same environment. |
-| Determinism | **Stochastic** | Identical transaction features can belong to either a legitimate purchase or a stolen card being tested; observable inputs alone cannot determine the outcome with certainty. |
-| Temporal | **Sequential** | Each transaction must be assessed in the context of prior ones on the same account — a $1 probe charge followed immediately by a $4,000 purchase is far more suspicious than either event in isolation. |
-| Pace | **Dynamic** | Fraud patterns and attack vectors evolve continuously and independently of the agent's decisions; new attack types such as synthetic identity fraud emerge in production without warning. |
-| State Space | **Continuous** | Risk scores, transaction amounts, velocity counts, and behavioral distance metrics are all real-valued — there are no natural discrete thresholds that cleanly separate fraud from legitimate activity. |
+| Fully Observable vs. Partially Observable | **Partially Observable** | The agent observes transaction metadata and behavioral signals, but the cardholder's true intent, device compromise status, and attacker strategy are entirely hidden from it. |
+| Single-agent vs. Multi-agent | **Multi-agent** | Fraudsters act as adversarial agents who continuously adapt to evade detection, while card issuers, merchant risk engines, and customer verification services all operate as independent agents within the same environment. |
+| Deterministic vs. Stochastic | **Stochastic** | Identical transaction features can belong to either a legitimate purchase or a stolen card being tested; observable inputs alone cannot determine the outcome with certainty. |
+| Episodic vs. Sequential | **Sequential** | Each transaction must be assessed in the context of prior ones on the same account — a $1 probe charge followed immediately by a $4,000 purchase is far more suspicious than either event in isolation. |
+| Static vs. Dynamic | **Dynamic** | Fraud patterns and attack vectors evolve continuously and independently of the agent's decisions; new attack types such as synthetic identity fraud emerge in production without warning. |
+| Discrete vs. Continuous | **Continuous** | Risk scores, transaction amounts, velocity counts, and behavioral distance metrics are all real-valued — there are no natural discrete thresholds that cleanly separate fraud from legitimate activity. |
 
 ---
 
@@ -97,14 +97,13 @@ The JSON below is the complete machine-readable specification of the system defi
 ```json
 {
   "system_name": "Fraud Detection System for Digital Payments",
-  "option": "G",
   "peas": {
     "performance_measures": [
-      "fraud_recall: fraction of genuinely fraudulent transactions correctly identified",
-      "false_positive_rate: fraction of legitimate transactions incorrectly declined",
-      "mean_detection_latency_ms: average time from transaction initiation to approve/block decision",
-      "f1_score: harmonic mean of precision and recall weighted by fraud cost asymmetry",
-      "monthly_financial_loss_prevented_usd: total dollar value of fraudulent transactions blocked"
+      "fraud_recall",
+      "false_positive_rate",
+      "mean_detection_latency_ms",
+      "f1_score_weighted",
+      "monthly_financial_loss_prevented_usd"
     ],
     "environment": "Live digital payment networks spanning card-present, card-not-present, mobile wallet, and wire transfer channels — operating across multiple currencies, time zones, and merchant categories, within an adversarial landscape where fraudsters continuously adapt their strategies in response to the detection system",
     "actuators": [
@@ -115,12 +114,12 @@ The JSON below is the complete machine-readable specification of the system defi
       "customer_sms_email_notification_system"
     ],
     "sensors": [
-      "real_time_transaction_stream: amount, merchant_id, timestamp, currency, payment_channel",
-      "cardholder_behavioral_profile: historical_spend_patterns, typical_merchant_categories, avg_transaction_frequency",
-      "device_fingerprint: device_id, OS_version, app_signature, IP_address, geolocation",
-      "network_metadata: IP_reputation_score, VPN_proxy_detection_flag, time_since_last_login",
-      "velocity_signals: transaction_count_per_1_5_60_minutes_for_card_device_IP",
-      "authentication_signals: OTP_success_failure, biometric_result, 3DS_challenge_response"
+      "real_time_transaction_stream",
+      "cardholder_behavioral_profile",
+      "device_fingerprint_data",
+      "network_metadata_signals",
+      "velocity_signals",
+      "authentication_event_signals"
     ]
   },
   "environment_classification": {
@@ -136,15 +135,15 @@ The JSON below is the complete machine-readable specification of the system defi
       "choice": "Stochastic",
       "justification": "Identical transaction features can correspond to either a legitimate purchase or stolen card use; observable inputs alone cannot determine the outcome with certainty."
     },
-    "temporal": {
+    "episodic_sequential": {
       "choice": "Sequential",
       "justification": "Risk assessment of any transaction depends on the sequence of prior transactions on that account; a $1 probe charge followed by a large purchase is far more suspicious than either event in isolation."
     },
-    "pace": {
+    "static_dynamic": {
       "choice": "Dynamic",
       "justification": "Fraud patterns and attack vectors evolve continuously and independently of the agent's decisions, requiring the model to adapt in production rather than remaining static post-deployment."
     },
-    "state_space": {
+    "discrete_continuous": {
       "choice": "Continuous",
       "justification": "Risk scores, transaction amounts, velocity counts, and behavioral distance metrics are all real-valued quantities with no natural discrete boundaries separating fraud from legitimate activity."
     }
